@@ -12,8 +12,10 @@ Support for the **Sitlinv STLV7325 v2** (AliExpress `HPC-XC7K325T`, Xilinx Kinte
   - Uses `TMEM_IMPL = 3` (no-copy pumped TMEM, 64 RAMB36) so the accelerator fits comfortably inside
     the `xc7k325t`'s 445 RAMB36.
 - **DDR3 (AMD MIG 7-Series)**:
-  - A single 64-bit 4 GiB DDR3-1600 SO-DIMM (`MT8KTF51264HZ-1G6` 1-rank defaults in
-    `vivado/mig_ddr3_1600.prj`; DDR3-1066 fallback in `vivado/mig_ddr3_1066.prj`).
+  - Tested module: **Crucial `CT51264BF160BJ.C8FPR`** (`4 GiB 1Rx8 DDR3L-1600 CL11`, Micron OEM
+    equivalent `MT8KTF51264HZ-1G6`, 1.35V/1.5V dual-voltage operating on STLV7325 v2's `1.5V` DDR3
+    rail, `50 Ohms` DCI, `RZQ/6` ODT, `SLEW=FAST`; defaults in `vivado/mig_ddr3_1600.prj`,
+    DDR3-1066 fallback in `vivado/mig_ddr3_1066.prj`).
   - `otpu_board` presents 2 virtual 2 GiB channels (`NCH = 2, CB = 64`), bridged by `otpu_hbm_ch`
     and merged by `otpu_mig_pair` (4 KiB interleaved: `{a[30:12], s, a[11:0]}`) into `otpu_mig_hmux`
     alongside XDMA's remapped DMA master (`otpu_axi_off` gates host DMA until MIG calibration completes).

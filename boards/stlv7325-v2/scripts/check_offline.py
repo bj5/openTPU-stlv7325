@@ -40,12 +40,34 @@ def mig_pin_map(prj: Path, ports: dict[str, int], bad: list[str]) -> dict[str, s
     root = ET.parse(prj).getroot()
     if root.findtext("XADC_En") != "Disabled":
         bad.append(f"{prj.name}: XADC_En must be Disabled (xadc_temp drives device_temp_i)")
+    if root.findtext("dci_hr_inouts_inputs") != "50 Ohms":
+        bad.append(f"{prj.name}: dci_hr_inouts_inputs must be 50 Ohms")
     ctrl = root.find("Controller")
     if ctrl is None or ctrl.findtext("C0_MEM_SIZE") != "4294967296":
         bad.append(f"{prj.name}: C0_MEM_SIZE must be 4294967296 (4 GiB)")
+    if ctrl is not None:
+        expected = {
+            "MemoryDevice": "DDR3_SDRAM/SODIMMs/MT8KTF51264HZ-1G6",
+            "MemoryVoltage": "1.5V",
+            "RowAddress": "16",
+            "ColAddress": "10",
+            "BankAddress": "3",
+            "DataWidth": "64",
+            "emrRTT": "RZQ/6",
+        }
+        for tag, want in expected.items():
+            got = ctrl.findtext(tag)
+            if got != want:
+                bad.append(f"{prj.name}: {tag} is {got!r}, expected {want!r}")
     pins: dict[str, str] = {}
     for el in root.findall(".//PinSelection/Pin"):
         name, pad = el.attrib["name"], el.attrib["PADName"]
+        slew = el.attrib.get("SLEW", "")
+        if name.startswith("ddr3_"):
+            if slew != "FAST":
+                bad.append(f"{prj.name}: {name} SLEW is {slew!r}, expected 'FAST'")
+        elif slew != "":
+            bad.append(f"{prj.name}: {name} SLEW is {slew!r}, expected ''")
         if name == "sys_clk_p":
             bit = "sys_clk_200_p"
         elif name == "sys_clk_n":
