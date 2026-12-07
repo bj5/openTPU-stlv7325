@@ -262,6 +262,12 @@ On a BCU1525: `make wg` in [`boards/bcu1525`](boards/bcu1525) builds the one-car
 answers as openTPU. The 35B's front ends for one card or both are in
 [`boards/bcu1525/chat35`](boards/bcu1525/chat35).
 
+On a Sitlinv STLV7325 v2 (`xc7k325tffg676-2`, 4 GiB 64-bit DDR3 SO-DIMM via MIG 7-Series, PCIe
+Gen2 x4, J4=`3.3V`): `make lint` checks constraints and MIG pins offline, `make bit` builds the
+default `stlv7325-v2` (`m4`, or `TARGET=stlv7325-v2:m2`) image, and `make program` loads it over
+JTAG in [`boards/stlv7325-v2`](boards/stlv7325-v2)
+([boards/stlv7325-v2/README.md](boards/stlv7325-v2/README.md)).
+
 | Command | What it does |
 |:--|:--|
 | `otpu-chat` | chat with Qwen3-0.6B, LFM2.5-230M (`--model lfm2`), Qwen3.5-0.8B (`--model qwen35`), LFM2-2.6B (`lfm2-2.6b`), SmolLM3-3B (`smollm3`), Phi-4-mini (`phi4-mini`) or Qwen3.5-2B / 4B (`qwen35-2b`, `qwen35-4b`), Gemma 4 E2B / E4B (`gemma4`, `gemma4-e4b`: the instruct checkpoints, gemma-4-E2B-it / E4B-it); MoE models bigger than the card with their experts streamed: LFM2.5-8B-A1B (`lfm2-8b`), Qwen3.5-35B-A3B (`qwen35-35b`), gemma-4-26B-A4B-it (`gemma4-26b`); a checkpoint without a chat template (a base model) only with `--raw` |
@@ -409,8 +415,8 @@ the card went from 0.052 (build 84989047, before K smoothing) to 0.012.
   still limited by the matrix unit's multiply rate.
 
 - **More targets.** The design builds from target files (`targets/*.toml`,
-  [docs/targets.md](docs/targets.md)): the YPCB-00338 and the BCU1525 on cards, and
-  ASICs, starting with NanGate45 and OpenROAD for area, clock and power numbers.
+  [docs/targets.md](docs/targets.md)): the YPCB-00338, the STLV7325 v2 and the BCU1525 on cards,
+  and ASICs, starting with NanGate45 and OpenROAD for area, clock and power numbers.
 - **The BCU1525's open items.** Decode slows with context on the 35B (attention's KV, not the
   weight stream), the two-card reply at a 31k context differs from one card's, and the wider
   matrix unit for prefill is staged but has no bitstream yet
