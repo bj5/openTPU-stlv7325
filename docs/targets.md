@@ -30,6 +30,7 @@ the compiler sees ([bcu1525.md](bcu1525.md) for the board):
 | `bcu1525-wg` | 5 | one slice at MCOLS 8 with weight groups (WG 8), 8 channels of 128-byte beats, two a DIMM; 36-bit DRAM addresses, 32 GiB | AMD's DDR4 MIG, DDR4-2400 | [bcu1525_wg.md](bcu1525_wg.md) |
 | `bcu1525-s2` | 6 | two such slices, a slice a die, two DIMMs (16 GiB) each, four channels a DIMM | the same | [bcu1525_s2.md](bcu1525_s2.md) |
 | `bcu1525-x2` | 7 | two cards of `bcu1525-s2` joined by QSFP28: the compiler sees S = 4, each card reports its own two slices (`[platform] cards = 2`) | the same, 8 DIMMs | [bcu1525_s2.md](bcu1525_s2.md) section 6 |
+| `stlv7325-v2` | 8 | Sitlinv STLV7325 v2 (`xc7k325tffg676-2`), one slice (`m4` / `m2`), PCIe Gen2 x4 | AMD's DDR3 MIG, 4 GiB SO-DIMM (2 virtual channels) | [boards/stlv7325-v2/README.md](../boards/stlv7325-v2/README.md) |
 
 Their variants. *Production* is what the cards run and what the documents' numbers are for;
 *experimental* variants build and simulate, and their programs and results may change:

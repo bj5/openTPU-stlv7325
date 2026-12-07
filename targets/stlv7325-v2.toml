@@ -1,0 +1,73 @@
+# Sitlinv STLV7325 v2 (AliExpress HPC-XC7K325T): Xilinx Kintex-7 xc7k325tffg676-2,
+# one 64-bit 4 GiB DDR3 SO-DIMM (AMD MIG 7-Series, two 2 GiB virtual channels), PCIe Gen2 x4 (XDMA).
+# See boards/stlv7325-v2/README.md.
+[target]
+name = "stlv7325-v2"
+kind = "fpga"
+platform_id = 8
+description = "Sitlinv STLV7325 v2: xc7k325tffg676-2, 1 x 64-bit DDR3-1600 SO-DIMM (MIG, 2 virtual channels), XDMA Gen2 x4"
+variant = "m4"
+
+[arch]                          # shares ypcb-00338:m4's ISA and ARCH_HASH (0x4ffd1e17)
+S = 1
+D = 128
+MCOLS = 4
+ACT_BLOCKS = 128
+ACT_ROWS = 16
+TMEM_WORDS = 65536
+IMEM_WORDS = 32768
+DRAM_BYTES = 4294967296         # 4 GiB SO-DIMM (2 x 2 GiB virtual channels)
+LANES = 8
+PAIR = true
+DSTEP = true
+STREAM = true
+SEQ_WC = true
+
+[uarch]                         # timing only: no-copy pumped TMEM (64 RAMB36, fits xc7k325t's 445)
+MXU_IMPL = 2
+MXU_CL = 16
+MXU_E = 4
+VPU_CL = 2
+ULANES = 8
+TMEM_IMPL = 3
+TMEM_NSB = 2
+TMEM_RPL = true
+TMEM_TDP = true
+TMEM_GST = true
+TMEM_PMP = 1
+RPB = 0
+WPB = 1
+WIN = 16
+FIFO_DEPTH = 1024
+TRACE_DEPTH = 16384
+PQ_WIN = 1024
+CHASH = true
+
+[tech]
+family = "xilinx7"
+part = "xc7k325tffg676-2"
+vendor = "xilinx"
+
+[platform]
+board = "stlv7325-v2"
+core_mhz = 100.0
+mem = "ddr3"
+mem_mts = 1600
+mem_ctrl = "mig"
+hostcal = false
+channels_per_slice = 2
+channel_bytes = 2147483648      # 2 GiB virtual channel (half the 4 GiB SO-DIMM, 4 KiB interleaved)
+beat_bytes = 64
+host = "pcie"
+pcie_gen = 2
+pcie_lanes = 4
+
+[variants.m4]
+MCOLS = 4
+MXU_E = 4
+TMEM_WORDS = 65536
+
+[variants.m2]
+MCOLS = 2
+MXU_E = 2
+TMEM_WORDS = 65536

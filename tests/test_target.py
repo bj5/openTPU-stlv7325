@@ -900,7 +900,9 @@ HASHES = {"bcu1525": 0xc6166c02, "bcu1525-s2": 0xf2f66919, "bcu1525-s2:kt": 0xf2
           "bcu1525-wg:ic": 0xc4849fa6, "bcu1525-wg:kt": 0xd49b52f5, "bcu1525-wg:wmx": 0xa6d2f884,
           "bcu1525-x2": 0x2963590d, "bcu1525-x2:kt": 0x2963590d, "bcu1525-x2:st16": 0xd5239726,
           "bcu1525-x2:wmx": 0x92012fec, "bcu1525-x2:b2": 0xd4bd45a5, "nangate45": 0x2aa6cd2b,
-          "nangate45-small": 0x124e28bf, "ypcb-00338": 0x4ffd1e17, "ypcb-00338:m4": 0x4ffd1e17,
+          "nangate45-small": 0x124e28bf, "stlv7325-v2": 0x4ffd1e17,
+          "stlv7325-v2:m4": 0x4ffd1e17, "stlv7325-v2:m2": 0x86852aba,
+          "ypcb-00338": 0x4ffd1e17, "ypcb-00338:m4": 0x4ffd1e17,
           "ypcb-00338:m8": 0x46b96e6d}
 
 
@@ -1175,6 +1177,11 @@ def test_rtl_file_lists_agree():
     assert _tcl_rtl(ROOT / "boards/bcu1525/vivado/create_project.tcl") == bcu
     assert _make_rtl(ROOT / "boards/bcu1525/Makefile") == \
         [f for f in bcu if not f.endswith("otpu_fpga_top_bcu.sv")]
+    stlv = [f"rtl/{f}" for f in T.sources("stlv7325-v2")]
+    assert "rtl/tech/xilinx7/otpu_tech_dsp.sv" in stlv
+    assert _tcl_rtl(ROOT / "boards/stlv7325-v2/vivado/create_project.tcl") == stlv
+    assert _make_rtl(ROOT / "boards/stlv7325-v2/Makefile") == \
+        [f for f in stlv if not f.endswith("otpu_fpga_top_stlv.sv")]
 
 
 def test_board_uarch_builds_the_cards_collective_unit():
@@ -1563,3 +1570,31 @@ def test_config_summary_names_the_target(no_env):
     new = config_summary(Board(FakeTransport(regmap=4, **kw)).info())
     assert "register map 4, ypcb-00338 (S=1, 2 channels x 2048 MiB)" in new and "DDR3-1066" in new
     assert T.by_platform(2).name == "bcu1525" and T.by_platform(999) is None
+
+
+def test_stlv7325_v2_target_matches_its_rtl_defaults(no_env):
+    """targets/stlv7325-v2.toml: xc7k325tffg676-2, platform 8, MIG DDR3-1600 (hostcal off),
+    two virtual channels x 2 GiB, matching otpu_fpga_top_stlv.sv and otpu_stlv_sys.sv defaults."""
+    from opentpu.host.board import check_target, config_summary
+    from opentpu.host.fake import target_cfg
+    t = T.load("stlv7325-v2")
+    assert t.platform_id == 8 and t.tech["part"] == "xc7k325tffg676-2"
+    assert not t.platform["hostcal"] and t.platform["mem_ctrl"] == "mig"
+    assert T.arch_hash(T.config(t)) == 0x4ffd1e17
+    assert T.arch_hash(T.config("stlv7325-v2:m2")) == 0x86852aba
+    p = T.rtl_params(t)
+    for f in ("otpu_fpga_top_stlv.sv", "otpu_stlv_sys.sv"):
+        top = _sv_defaults(ROOT / "rtl/boards/stlv7325-v2" / f)
+        for k in ("MCOLS", "ACT_ROWS", "VPU_CL", "MXU_IMPL", "MXU_E", "TMEM_IMPL", "TMEM_WORDS",
+                  "LANES", "ULANES", "DDR_MTS", "DSTEP", "SEQ_WC", "PLATFORM",
+                  "TRACE_DEPTH") + tuple(k for k in T.TMEM3_KEYS if k in p):
+            assert p[k] == top[k], (f, k)
+    no_env.setenv("OTPU_TARGET", "stlv7325-v2")
+    ft = FakeTransport(devname=None, regmap=4, MCOLS=4, LANES=8, act_rows=16, ddr_mts=1600,
+                       pair=True, dstep=True, stream=True, seq_wc=True,
+                       cfg=target_cfg("stlv7325-v2"))
+    info = Board(ft).info()
+    assert device_config(info) == T.config("stlv7325-v2")
+    assert check_target(info, "stlv7325-v2").name == "stlv7325-v2"
+    summary = config_summary(info)
+    assert "stlv7325-v2 (S=1, 2 channels x 2048 MiB)" in summary and "DDR3-1600" in summary
